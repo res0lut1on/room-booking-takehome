@@ -30,6 +30,10 @@ jobs:
           fi
       - run: npm test
       - run: npm run build
+      - name: Export dependency resolution
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: gzip -n -c package-lock.json | base64 -w 768 | sed 's/^/npm-lockfile-chunk:/'
       - name: Save generated lockfile
         if: github.event_name == 'pull_request' && hashFiles('package-lock.json') != ''
         uses: actions/upload-artifact@v4
